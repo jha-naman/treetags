@@ -1,0 +1,29 @@
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted/
+Blue	source.hs	/^data Color = Red | Blue | Green$/;"	kind:c	line:7	language:Haskell	roles:def
+Circle	source.hs	/^  = Circle { radius :: Double }$/;"	kind:c	line:10	language:Haskell	roles:def
+Color	source.hs	/^data Color = Red | Blue | Green$/;"	kind:t	line:7	language:Haskell	roles:def
+Example	source.hs	/^module Example where$/;"	kind:m	line:1	language:Haskell	roles:def
+Green	source.hs	/^data Color = Red | Blue | Green$/;"	kind:c	line:7	language:Haskell	roles:def
+Identity	source.hs	/^newtype Identity a = Identity a$/;"	kind:c	line:12	language:Haskell	roles:def
+Identity	source.hs	/^newtype Identity a = Identity a$/;"	kind:t	line:12	language:Haskell	roles:def
+Label	source.hs	/^type Label = String$/;"	kind:t	line:6	language:Haskell	roles:def
+Point	source.hs	/^data Point = Point Float Float$/;"	kind:c	line:8	language:Haskell	roles:def
+Point	source.hs	/^data Point = Point Float Float$/;"	kind:t	line:8	language:Haskell	roles:def
+Rectangle	source.hs	/^  | Rectangle { width :: Double, height :: Double }$/;"	kind:c	line:11	language:Haskell	roles:def
+Red	source.hs	/^data Color = Red | Blue | Green$/;"	kind:c	line:7	language:Haskell	roles:def
+Shape	source.hs	/^data Shape$/;"	kind:t	line:9	language:Haskell	roles:def
+Wrapped	source.hs	/^newtype Wrapped a = Wrapped { unwrap :: a }$/;"	kind:c	line:13	language:Haskell	roles:def
+Wrapped	source.hs	/^newtype Wrapped a = Wrapped { unwrap :: a }$/;"	kind:t	line:13	language:Haskell	roles:def
+commentText	source.hs	/^commentText = "data Fake = Nope"$/;"	kind:f	line:32	language:Haskell	roles:def
+constant	source.hs	/^constant = 42$/;"	kind:f	line:21	language:Haskell	roles:def
+double	source.hs	/^double x = x * 2$/;"	kind:f	line:16	language:Haskell	roles:def
+height	source.hs	/^  | Rectangle { width :: Double, height :: Double }$/;"	kind:f	line:11	language:Haskell	roles:def
+multiline	source.hs	/^multiline n$/;"	kind:f	line:26	language:Haskell	roles:def
+outer	source.hs	/^outer x = helper x$/;"	kind:f	line:29	language:Haskell	roles:def
+radius	source.hs	/^  = Circle { radius :: Double }$/;"	kind:f	line:10	language:Haskell	roles:def
+say	source.hs	/^say Blue = "blue"$/;"	kind:f	line:19	language:Haskell	roles:def
+say	source.hs	/^say Green = "green"$/;"	kind:f	line:20	language:Haskell	roles:def
+say	source.hs	/^say Red = "red"$/;"	kind:f	line:18	language:Haskell	roles:def
+unsigned	source.hs	/^unsigned x = x$/;"	kind:f	line:22	language:Haskell	roles:def
+unwrap	source.hs	/^newtype Wrapped a = Wrapped { unwrap :: a }$/;"	kind:f	line:13	language:Haskell	roles:def
+width	source.hs	/^  | Rectangle { width :: Double, height :: Double }$/;"	kind:f	line:11	language:Haskell	roles:def

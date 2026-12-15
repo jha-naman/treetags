@@ -99,6 +99,14 @@ pub(crate) static OCAML: WasmGrammar = WasmGrammar {
     sha256: "a7fb5e4bff6854b9f68123cd79bb170788314e8d4e5adc8f4af835039e4ef571",
     abi: 14,
 };
+pub(crate) static HASKELL: WasmGrammar = WasmGrammar {
+    name: "haskell",
+    export_name: None,
+    version: "0.24.1",
+    url: "https://github.com/tree-sitter/tree-sitter-haskell/releases/download/v0.24.1/tree-sitter-haskell.wasm",
+    sha256: "ea89cb1199b1ca2102e273b27239e795baff17248128a9bcd3c3825ac17d8cc0",
+    abi: 15,
+};
 pub(crate) const GRAMMARS: &[&WasmGrammar] = &[
     &ZIG,
     &DART,
@@ -107,6 +115,7 @@ pub(crate) const GRAMMARS: &[&WasmGrammar] = &[
     &OBJECTIVE_C,
     &TERRAFORM,
     &OCAML,
+    &HASKELL,
 ];
 
 impl WasmGrammar {

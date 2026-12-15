@@ -54,5 +54,13 @@
     "file": "15/tree-sitter-terraform.wasm",
     "url": "https://github.com/tree-sitter-grammars/tree-sitter-hcl/releases/download/v1.2.0/tree-sitter-hcl.wasm",
     "sha256": "2f9acf63e7c263215f283e2cf0f4ebbb9bfa77f58e18fa42b91094be201372a7"
+  },
+  {
+    "language": "haskell",
+    "grammar_version": "0.24.1",
+    "abi": 15,
+    "file": "15/tree-sitter-haskell.wasm",
+    "url": "https://github.com/tree-sitter/tree-sitter-haskell/releases/download/v0.24.1/tree-sitter-haskell.wasm",
+    "sha256": "ea89cb1199b1ca2102e273b27239e795baff17248128a9bcd3c3825ac17d8cc0"
   }
 ]

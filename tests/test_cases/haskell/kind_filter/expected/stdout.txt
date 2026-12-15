@@ -1,0 +1,7 @@
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted/
+Alias	source.hs	/^type Alias = Int$/;"	kind:t	line:2	language:Haskell	roles:def
+Blue	source.hs	/^data Color = Red | Blue$/;"	kind:c	line:3	language:Haskell	roles:def
+Color	source.hs	/^data Color = Red | Blue$/;"	kind:t	line:3	language:Haskell	roles:def
+Red	source.hs	/^data Color = Red | Blue$/;"	kind:c	line:3	language:Haskell	roles:def
+Wrapper	source.hs	/^newtype Wrapper = Wrapper { unwrap :: Int }$/;"	kind:c	line:4	language:Haskell	roles:def
+Wrapper	source.hs	/^newtype Wrapper = Wrapper { unwrap :: Int }$/;"	kind:t	line:4	language:Haskell	roles:def

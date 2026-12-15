@@ -95,6 +95,11 @@ go
     n  method
     P  import
     a  alias
+haskell
+    c  constructor
+    f  function
+    m  module
+    t  type
 java
     a  annotation
     c  class

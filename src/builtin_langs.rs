@@ -1,6 +1,6 @@
 use crate::parser::{
-    c_sharp, cpp, dart, elixir, go, java, js, julia, kotlin, lua, objective_c, ocaml, php, python,
-    ruby, rust, scala, shell, swift, terraform, typescript, zig, TagKindConfig,
+    c_sharp, cpp, dart, elixir, go, haskell, java, js, julia, kotlin, lua, objective_c, ocaml, php,
+    python, ruby, rust, scala, shell, swift, terraform, typescript, zig, TagKindConfig,
 };
 use crate::tag::Tag;
 use crate::wasm_grammars::GrammarSource;
@@ -367,6 +367,20 @@ pub(crate) static OFFICIAL_LANGUAGES: &[LanguageDescriptor] = &[
         generate_fn: Some(lua::generate),
         query: Some(tree_sitter_lua::TAGS_QUERY),
         legacy_query_overrides: true,
+    },
+    LanguageDescriptor {
+        lang: "haskell",
+        aliases: &[],
+        extensions: &["hs"],
+        patterns: &[],
+        interpreters: &["runghc", "runhaskell"],
+        kind_defaults: haskell::KIND_DEFAULTS,
+        kind_optionals: &[],
+        disambiguation: &[],
+        grammar: GrammarSource::Wasm(&crate::wasm_grammars::HASKELL),
+        generate_fn: Some(haskell::generate),
+        query: Some(crate::queries::HASKELL_TAGS_QUERY),
+        legacy_query_overrides: false,
     },
     LanguageDescriptor {
         lang: "shell",

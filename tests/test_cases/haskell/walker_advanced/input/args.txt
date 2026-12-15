@@ -1,0 +1,2 @@
+--sort yes -f - --tag-style=extended --fields=+k,+n,+l,+r,+e,+S,+s,+t,+f --extras=+q,+r
+source.hs

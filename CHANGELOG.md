@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Add Haskell Support
 - WASM Grammar management commands
 Allow users to manage the downloading of WASM grammars not bundled with treetags
 - Add native Rust based parser that uses WASM tree-sitter grammar for:

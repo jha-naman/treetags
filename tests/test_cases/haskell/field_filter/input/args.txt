@@ -1,0 +1,2 @@
+--sort yes -f - --fields=+k,+n,+l,+r,-k,-n,-l,-r,-s,-t
+source.hs
