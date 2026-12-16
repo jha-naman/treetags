@@ -150,7 +150,7 @@ impl FieldsConfig {
                         config.enabled_fields.remove("typeref");
                     }
                     "r" | "roles" => {
-                        config.enabled_fields.insert("roles".to_string());
+                        config.enabled_fields.remove("roles");
                     }
                     "l" | "language" => {
                         config.enabled_fields.remove("language");
@@ -312,11 +312,12 @@ mod tests {
 
     #[test]
     fn test_minus_prefix_removal() {
-        let config = FieldsConfig::from_string("-s,-t");
+        let config = FieldsConfig::from_string("-s,-t,-r");
 
         // Default fields that were removed
         assert!(!config.is_field_enabled("scope"));
         assert!(!config.is_field_enabled("typeref"));
+        assert!(!config.is_field_enabled("roles"));
 
         // Other default fields should still be present
         assert!(config.is_field_enabled("name"));
