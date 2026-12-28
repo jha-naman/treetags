@@ -19,10 +19,38 @@ ctags see [here](#what-does-treetags-do).
 
 ## Supported languages and tag styles
 
-Each language is being migrated to support both basic tags and tags with
-extension fields. Languages with bundled grammars work out of the box; WASM grammars require an
-explicit download. Current capabilities are listed below and checked against the
-language catalog by tests.
+Tag generation is enabled out of the box for `bundled` languages. Languages
+that depend on downloadable `WASM` grammars require an
+[explicit download](#installing-and-managing-grammars) using the treetags CLI.
+
+Current capabilities are listed below.
+
+| Language | Grammar |
+| --- | --- |
+| c | Bundled |
+| c# | Bundled |
+| c++ | Bundled |
+| dart | WASM |
+| elixir | Bundled |
+| go | Bundled |
+| haskell | WASM |
+| java | Bundled |
+| javascript | Bundled |
+| julia | Bundled |
+| kotlin | WASM |
+| lua | Bundled |
+| objc | WASM |
+| ocaml | WASM |
+| php | Bundled |
+| python | Bundled |
+| ruby | Bundled |
+| rust | Bundled |
+| scala | Bundled |
+| shell | Bundled |
+| swift | WASM |
+| terraform | WASM |
+| typescript | Bundled |
+| zig | WASM |
 
 ## Choosing a tag style
 
