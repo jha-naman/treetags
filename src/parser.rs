@@ -31,6 +31,7 @@ pub(crate) mod cpp;
 pub(crate) mod dart;
 pub(crate) mod elixir;
 pub(crate) mod go;
+pub(crate) mod haskell;
 mod helper;
 pub(crate) mod java;
 pub(crate) mod js;

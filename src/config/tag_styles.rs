@@ -192,6 +192,6 @@ mod tests {
                 desc.lang
             );
         }
-        assert_eq!(names.len(), 23);
+        assert_eq!(names.len(), 24);
     }
 }

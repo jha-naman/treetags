@@ -1,0 +1,5 @@
+#LETTER  NAME                     ENABLED
+c        constructor              yes
+f        function                 yes
+m        module                   yes
+t        type                     yes

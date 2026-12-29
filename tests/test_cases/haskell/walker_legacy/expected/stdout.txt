@@ -1,0 +1,27 @@
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted/
+/=	source.hs	/^    (\/=) :: a -> a -> Bool  $/;"	f
+/=	source.hs	/^    x \/= y = not (x == y)$/;"	f
+==	source.hs	/^    (==) :: a -> a -> Bool  $/;"	f
+==	source.hs	/^    Green == Green = True  $/;"	f
+==	source.hs	/^    Red == Red = True  $/;"	f
+==	source.hs	/^    Yellow == Yellow = True  $/;"	f
+==	source.hs	/^    _ == _ = False$/;"	f
+==	source.hs	/^    x == y = not (x \/= y)  $/;"	f
+Blue	source.hs	/^data Color = Red | Blue | Green$/;"	c
+CartesianPoint2D	source.hs	/^data Point2D = CartesianPoint2D { x :: Float, y :: Float } $/;"	c
+Color	source.hs	/^data Color = Red | Blue | Green$/;"	t
+Eq	source.hs	/^class Eq a where  $/;"	t
+Green	source.hs	/^data Color = Red | Blue | Green$/;"	c
+Point	source.hs	/^data Point = Point Float Float$/;"	c
+Point	source.hs	/^data Point = Point Float Float$/;"	t
+Point2D	source.hs	/^data Point2D = CartesianPoint2D { x :: Float, y :: Float } $/;"	t
+PolarPoint2D	source.hs	/^             | PolarPoint2D { r :: Float, theta :: Float }$/;"	c
+Red	source.hs	/^data Color = Red | Blue | Green$/;"	c
+double	source.hs	/^double x = x * 2$/;"	f
+r	source.hs	/^             | PolarPoint2D { r :: Float, theta :: Float }$/;"	f
+say	source.hs	/^say Blue  = "You are Blue!"$/;"	f
+say	source.hs	/^say Green = "You are Green!"$/;"	f
+say	source.hs	/^say Red   = "You are Red!"$/;"	f
+theta	source.hs	/^             | PolarPoint2D { r :: Float, theta :: Float }$/;"	f
+x	source.hs	/^data Point2D = CartesianPoint2D { x :: Float, y :: Float } $/;"	f
+y	source.hs	/^data Point2D = CartesianPoint2D { x :: Float, y :: Float } $/;"	f

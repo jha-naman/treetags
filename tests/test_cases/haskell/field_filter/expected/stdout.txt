@@ -1,0 +1,10 @@
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted/
+Alias	source.hs	/^type Alias = Int$/;"	t
+Blue	source.hs	/^data Color = Red | Blue$/;"	c
+Color	source.hs	/^data Color = Red | Blue$/;"	t
+Filtered	source.hs	/^module Filtered where$/;"	m
+Red	source.hs	/^data Color = Red | Blue$/;"	c
+Wrapper	source.hs	/^newtype Wrapper = Wrapper { unwrap :: Int }$/;"	c
+Wrapper	source.hs	/^newtype Wrapper = Wrapper { unwrap :: Int }$/;"	t
+unwrap	source.hs	/^newtype Wrapper = Wrapper { unwrap :: Int }$/;"	f
+value	source.hs	/^value = 1$/;"	f

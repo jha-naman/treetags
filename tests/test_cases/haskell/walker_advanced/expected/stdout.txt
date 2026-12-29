@@ -1,0 +1,54 @@
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted/
+%%	source.hs	/^  (%%) :: a -> a -> Bool$/;"	kind:f	line:27	language:Haskell	roles:def
+:&	source.hs	/^  (:&) :: Expr a -> Expr b -> Expr (a, b)$/;"	kind:c	line:17	language:Haskell	roles:def
+:*:	source.hs	/^newtype (a :*: b) = Product (a, b)$/;"	kind:t	line:9	language:Haskell	roles:def
+:++:	source.hs	/^type a :++: b = Either a b$/;"	kind:t	line:11	language:Haskell	roles:def
+:+:	source.hs	/^data a :+: b = a :< b | (:>) a b$/;"	kind:t	line:8	language:Haskell	roles:def
+:<	source.hs	/^data a :+: b = a :< b | (:>) a b$/;"	kind:c	line:8	language:Haskell	roles:def
+:>	source.hs	/^data a :+: b = a :< b | (:>) a b$/;"	kind:c	line:8	language:Haskell	roles:def
+:~:	source.hs	/^type (a :~: b) = (a, b)$/;"	kind:t	line:10	language:Haskell	roles:def
+<#>	source.hs	/^(a <#> b) c = a + b + c$/;"	kind:f	line:39	language:Haskell	roles:def
+<+>	source.hs	/^(<+>) a b = a + b$/;"	kind:f	line:35	language:Haskell	roles:def
+<->	source.hs	/^a <-> b = a - b$/;"	kind:f	line:36	language:Haskell	roles:def
+Boxed	source.hs	/^data (Boxed a) = Boxed a$/;"	kind:c	line:12	language:Haskell	roles:def
+Boxed	source.hs	/^data (Boxed a) = Boxed a$/;"	kind:t	line:12	language:Haskell	roles:def
+Choice	source.hs	/^data Choice a = None | Some a$/;"	kind:t	line:5	language:Haskell	roles:def
+Collection	source.hs	/^data family Collection a$/;"	kind:t	line:23	language:Haskell	roles:def
+Collection	source.hs	/^data instance Collection Int = Ints [Int]$/;"	kind:t	line:24	language:Haskell	roles:def
+Element	source.hs	/^type family Element a$/;"	kind:t	line:22	language:Haskell	roles:def
+Example.Advanced	source.hs	/^module Example.Advanced (Choice(..), combine) where$/;"	kind:m	line:2	language:Haskell	roles:def
+Expr	source.hs	/^data Expr a where$/;"	kind:t	line:14	language:Haskell	roles:def
+Ints	source.hs	/^data instance Collection Int = Ints [Int]$/;"	kind:c	line:24	language:Haskell	roles:def
+Named	source.hs	/^  Named :: { title, subtitle :: String } -> Expr String$/;"	kind:c	line:18	language:Haskell	roles:def
+NewExpr	source.hs	/^  NewExpr :: a -> NewExpr a$/;"	kind:c	line:20	language:Haskell	roles:def
+NewExpr	source.hs	/^newtype NewExpr a where$/;"	kind:t	line:19	language:Haskell	roles:def
+No	source.hs	/^  Yes, No :: Expr Bool$/;"	kind:c	line:16	language:Haskell	roles:def
+None	source.hs	/^data Choice a = None | Some a$/;"	kind:c	line:5	language:Haskell	roles:def
+Number	source.hs	/^  Number :: Int -> Expr Int$/;"	kind:c	line:15	language:Haskell	roles:def
+Product	source.hs	/^newtype (a :*: b) = Product (a, b)$/;"	kind:c	line:9	language:Haskell	roles:def
+Record	source.hs	/^data Record = Record { first, second :: Int, label :: String }$/;"	kind:c	line:7	language:Haskell	roles:def
+Record	source.hs	/^data Record = Record { first, second :: Int, label :: String }$/;"	kind:t	line:7	language:Haskell	roles:def
+Render	source.hs	/^class Render a where$/;"	kind:t	line:25	language:Haskell	roles:def
+Some	source.hs	/^data Choice a = None | Some a$/;"	kind:c	line:5	language:Haskell	roles:def
+Token	source.hs	/^newtype Token = Token Int$/;"	kind:c	line:6	language:Haskell	roles:def
+Token	source.hs	/^newtype Token = Token Int$/;"	kind:t	line:6	language:Haskell	roles:def
+Yes	source.hs	/^  Yes, No :: Expr Bool$/;"	kind:c	line:16	language:Haskell	roles:def
+annotated	source.hs	/^annotated = (constant :: Int)$/;"	kind:f	line:46	language:Haskell	roles:def
+café	source.hs	/^café valeur = valeur$/;"	kind:f	line:40	language:Haskell	roles:def
+combine	source.hs	/^combine a b = a + b$/;"	kind:f	line:34	language:Haskell	roles:def
+constant	source.hs	/^constant = 1$/;"	kind:f	line:47	language:Haskell	roles:def
+consume	source.hs	/^consume (Some x) = x$/;"	kind:f	line:43	language:Haskell	roles:def
+describe	source.hs	/^  render, describe :: a -> String$/;"	kind:f	line:26	language:Haskell	roles:def
+first	source.hs	/^data Record = Record { first, second :: Int, label :: String }$/;"	kind:f	line:7	language:Haskell	roles:def
+label	source.hs	/^data Record = Record { first, second :: Int, label :: String }$/;"	kind:f	line:7	language:Haskell	roles:def
+local	source.hs	/^local x = let helper y = y in helper x$/;"	kind:f	line:45	language:Haskell	roles:def
+parenthesized	source.hs	/^(parenthesized x) y = x + y$/;"	kind:f	line:38	language:Haskell	roles:def
+plus	source.hs	/^a `plus` b = a + b$/;"	kind:f	line:37	language:Haskell	roles:def
+recordUse	source.hs	/^recordUse value = value { first = 1 }$/;"	kind:f	line:44	language:Haskell	roles:def
+render	source.hs	/^  render (Some _) = "some"$/;"	kind:f	line:31	language:Haskell	roles:def
+render	source.hs	/^  render None = "none"$/;"	kind:f	line:30	language:Haskell	roles:def
+render	source.hs	/^  render _ = "rendered"$/;"	kind:f	line:28	language:Haskell	roles:def
+render	source.hs	/^  render, describe :: a -> String$/;"	kind:f	line:26	language:Haskell	roles:def
+second	source.hs	/^data Record = Record { first, second :: Int, label :: String }$/;"	kind:f	line:7	language:Haskell	roles:def
+subtitle	source.hs	/^  Named :: { title, subtitle :: String } -> Expr String$/;"	kind:f	line:18	language:Haskell	roles:def
+title	source.hs	/^  Named :: { title, subtitle :: String } -> Expr String$/;"	kind:f	line:18	language:Haskell	roles:def

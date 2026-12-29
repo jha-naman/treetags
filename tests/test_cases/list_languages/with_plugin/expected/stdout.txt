@@ -4,6 +4,7 @@ c++
 dart              [wasm grammar]
 elixir
 go
+haskell           [wasm grammar]
 java
 javascript
 julia

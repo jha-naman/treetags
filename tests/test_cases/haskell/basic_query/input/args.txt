@@ -1,0 +1,2 @@
+--sort yes -f - --tag-style=basic --fields=+k,+n,+l,+r --kinds-haskell=-f
+source.hs
