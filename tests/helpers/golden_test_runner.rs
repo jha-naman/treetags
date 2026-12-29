@@ -125,7 +125,16 @@ fn execute_command(working_dir: &Path, args: &[String]) -> Result<std::process::
     if working_dir.components().any(|c| {
         matches!(
             c.as_os_str().to_str(),
-            Some("zig" | "dart" | "swift" | "ocaml" | "objective_c" | "kotlin" | "terraform" | "haskell")
+            Some(
+                "zig"
+                    | "dart"
+                    | "swift"
+                    | "ocaml"
+                    | "objective_c"
+                    | "kotlin"
+                    | "terraform"
+                    | "haskell"
+            )
         )
     }) {
         for (lang, abi) in [
