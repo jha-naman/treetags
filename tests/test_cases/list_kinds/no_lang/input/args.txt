@@ -1,1 +1,1 @@
---plugins-dir . --list-kinds
+--list-kinds

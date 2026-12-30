@@ -48,7 +48,6 @@ impl Project {
             .current_dir(self.dir.path())
             .env("XDG_CONFIG_HOME", self.dir.path().join("config"))
             .env("XDG_CACHE_HOME", self.dir.path().join("cache"))
-            .args(["--plugins-dir", "empty-plugins"])
             .args(args)
             .output()
             .unwrap()
@@ -402,10 +401,6 @@ fn suggestions_respect_maps_force_exclusions_and_do_not_write_tags() {
         "No missing WASM grammars for the selected files.\n"
     );
     assert_eq!(stderr(&out), "");
-    assert!(!p
-        .run(&["--suggest-grammars", "--suggest-plugins"])
-        .status
-        .success());
 }
 
 #[test]

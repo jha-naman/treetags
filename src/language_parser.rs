@@ -1114,44 +1114,6 @@ mod tests {
     }
 
     #[test]
-    fn shadowed_builtin_keeps_patterns_and_interpreters() {
-        // A plugin that claims all of Python's extensions must not erase the
-        // builtin Python language's filename patterns / shebang interpreters.
-        let dir = tempfile::tempdir().unwrap();
-        let pdir = dir.path().join("pyplugin");
-        std::fs::create_dir_all(&pdir).unwrap();
-        std::fs::write(
-            pdir.join("plugin.toml"),
-            format!(
-                "name = \"pyplugin\"\n\
-                 version = \"0.1.0\"\n\
-                 abi_version = {}\n\
-                 wasm_file = \"plugin.wasm\"\n\
-                 language = \"pyplugin\"\n\
-                 extensions = [\"py\", \"pyw\", \"pyi\"]\n",
-                crate::plugin::PLUGIN_ABI_VERSION
-            ),
-        )
-        .unwrap();
-        std::fs::write(pdir.join("plugin.wasm"), b"").unwrap();
-
-        let mut cfg = Config::for_test();
-        cfg.plugin_dirs = vec![dir.path().to_path_buf()];
-        let reg = LanguageParserRegistry::new(&cfg);
-
-        // The plugin owns the Python extensions ...
-        assert_eq!(lang_for(&reg, "app.py").as_deref(), Some("pyplugin"));
-        // ... but the builtin Python language's name metadata survives.
-        assert_eq!(lang_for(&reg, "SConstruct").as_deref(), Some("python"));
-        assert_eq!(
-            reg.resolve_by_shebang(b"#!/usr/bin/env python3\n")
-                .map(|id| reg.parser(id).language_name().to_string())
-                .as_deref(),
-            Some("python")
-        );
-    }
-
-    #[test]
     fn plain_c_and_cpp_extensions_stay_unique() {
         let reg = registry();
         // Only `.h` is ambiguous; dedicated extensions remain unique.

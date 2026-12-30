@@ -8,7 +8,7 @@ use tempfile::TempDir;
 fn treetags_cmd(working_dir: &std::path::Path) -> Command {
     let mut cmd = Command::cargo_bin("treetags").expect("treetags binary should build");
     cmd.current_dir(working_dir)
-        .args(["--plugins-dir", env!("TREETAGS_TEST_EMPTY_PLUGINS_DIR")])
+        .env("XDG_CONFIG_HOME", working_dir.join(".xdg-config"))
         .args([
             "--user-languages-config",
             env!("TREETAGS_TEST_EMPTY_USER_CONFIG"),
