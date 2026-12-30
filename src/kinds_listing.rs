@@ -8,12 +8,9 @@ use crate::parser::KindInfo;
 ///
 /// When `lang` is `None`, all known languages are listed.
 /// When `lang` is `Some(name)`, the table for that language is printed.
-///
-/// Uses manifest-scanning for plugins (no WASM loading) to stay fast.
 pub fn handle(lang: Option<&str>, config: &Config) {
     // Build a lightweight registry: builtin parsers are trivially cheap to
-    // construct; WASM plugins are only manifest-scanned (no JIT compilation)
-    // because we only need kind metadata here.
+    // construct because we only need kind metadata here.
     let registry = build_listing_registry(config);
 
     match lang {
@@ -22,8 +19,7 @@ pub fn handle(lang: Option<&str>, config: &Config) {
     }
 }
 
-/// Builds a registry suitable for kinds listing.
-/// For WASM plugins this only reads manifests — no WASM is loaded.
+/// Builds a registry suitable for kinds listing without loading grammars.
 fn build_listing_registry(config: &Config) -> LanguageParserRegistry {
     LanguageParserRegistry::new(config)
 }

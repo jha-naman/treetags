@@ -12,9 +12,9 @@ use fields_config::FieldsConfig;
 
 mod extras_config;
 mod fields_config;
+mod kinds_config;
 pub mod lang_map;
 pub mod paths;
-mod plugin_config;
 pub mod tag_styles;
 mod user_grammars;
 
@@ -30,15 +30,6 @@ pub enum Commands {
         /// The shell to generate completions for
         #[arg(value_enum)]
         shell: clap_complete::Shell,
-    },
-    /// List detected plugins with their language names and file extensions, then exit
-    ///
-    /// Deprecated alias for `treetags plugin installed`.
-    ListPlugins,
-    /// Discover, install, and manage WASM plugins
-    Plugin {
-        #[command(subcommand)]
-        action: PluginCommands,
     },
     /// Download and manage release-pinned Tree-sitter WASM grammars
     Grammar {
@@ -69,43 +60,6 @@ pub enum GrammarCommands {
     Uninstall {
         #[arg(required = true, num_args = 1..)]
         names: Vec<String>,
-    },
-}
-
-/// Subcommands under `treetags plugin`.
-#[derive(Subcommand, Clone, Debug)]
-pub enum PluginCommands {
-    /// List plugins available to download for this build's ABI version
-    Available {
-        /// Bypass the cached index and re-fetch it
-        #[arg(long)]
-        refresh: bool,
-    },
-    /// Download and install a plugin by name
-    Install {
-        /// Plugin name (as shown by `plugin available`)
-        name: String,
-        /// Reinstall even if an equal or newer version is present
-        #[arg(long)]
-        force: bool,
-        /// Bypass the cached index and re-fetch it
-        #[arg(long)]
-        refresh: bool,
-    },
-    /// Remove a locally installed plugin by name
-    Uninstall {
-        /// Plugin name to remove
-        name: String,
-    },
-    /// List locally installed plugins
-    Installed,
-    /// Update installed plugins to the latest compatible version
-    Update {
-        /// Only update this plugin (default: all installed plugins)
-        name: Option<String>,
-        /// Bypass the cached index and re-fetch it
-        #[arg(long)]
-        refresh: bool,
     },
 }
 
@@ -233,9 +187,10 @@ pub struct Config {
     #[arg(long = "list-maps", value_name = "LANG", num_args = 0..=1, default_missing_value = "")]
     pub list_maps: Option<String>,
 
-    /// List all supported languages (native and plugin), one per line, and exit.
-    /// Plugin-provided languages are tagged `[plugin]`; a source shadowed by a
-    /// higher-priority one is tagged `[..., overridden]`.
+    /// List all supported languages, one per line, and exit.
+    /// External grammar sources are tagged `[wasm grammar]` or
+    /// `[user provided grammar]`; a source shadowed by a higher-priority one
+    /// is tagged `[..., overridden]`.
     #[arg(long = "list-languages", verbatim_doc_comment)]
     pub list_languages: bool,
 
@@ -259,38 +214,8 @@ pub struct Config {
     #[arg(long)]
     pub user_languages_config: Option<std::path::PathBuf>,
 
-    /// Directories to search for WASM plugins (each must contain plugin.toml + plugin.wasm).
-    #[arg(long = "plugin-dir", value_name = "PATH")]
-    pub plugin_dirs: Vec<std::path::PathBuf>,
-
-    /// Grants a plugin read/write access to a per-source-file cache file under
-    /// ~/.cache/treetags/<project-hash>/<plugin-name>/. Specify the `name` field
-    /// from the plugin's plugin.toml.
-    /// Can be repeated to allow cache file access for multiple files
-    #[arg(long = "plugin-cache", value_name = "NAME")]
-    pub plugin_cache: Vec<String>,
-
-    /// Directory to search recursively for WASM plugins. Defaults to ~/.config/treetags/plugins.
-    #[arg(long = "plugins-dir", value_name = "PATH")]
-    pub plugins_dir_arg: Option<std::path::PathBuf>,
-
-    /// Resolved plugins directory (set during construction, always valid after Config::new()).
-    #[clap(skip)]
-    pub plugins_dir: std::path::PathBuf,
-
-    /// Base URL of the plugin distribution index. Overrides the compiled-in
-    /// default and the `TREETAGS_PLUGIN_INDEX` env var. Used by `plugin`
-    /// subcommands, which fetch `{URL}/{ABI}/index.json`.
-    #[arg(long = "plugin-index-url", value_name = "URL")]
-    pub plugin_index_url: Option<String>,
-
-    /// Instead of generating tags, report which available (uninstalled) plugins
-    /// could handle files that no builtin, grammar, or installed plugin covers.
-    #[arg(long = "suggest-plugins")]
-    pub suggest_plugins: bool,
-
     /// Suggest missing WASM grammars for the selected project files, then exit.
-    #[arg(long, conflicts_with = "suggest_plugins")]
+    #[arg(long)]
     pub suggest_grammars: bool,
 
     #[arg(skip)]
@@ -302,10 +227,6 @@ pub struct Config {
     /// Kinds filter map keyed by language name, populated from `--kinds-{lang}` args.
     #[clap(skip)]
     pub kinds_map: HashMap<String, String>,
-
-    /// Language names discovered from plugin manifests (set during construction).
-    #[clap(skip)]
-    pub plugin_langs: std::collections::HashSet<String>,
 
     /// List available tag kinds for LANG and exit.
     /// Omit LANG to list all known language names.
@@ -338,21 +259,18 @@ impl Config {
         let combined_args = Self::combine_args_with_options(&initial_args, &options_path);
 
         // Extract kinds filter map before stripping kinds args from the arg list.
-        let kinds_map = plugin_config::extract_kinds_map(&combined_args);
+        let kinds_map = kinds_config::extract_kinds_map(&combined_args);
 
         // Strip --kinds-{lang} / --rust-kinds / --go-kinds so clap doesn't see unknown flags.
-        let combined_args = plugin_config::strip_kinds_args(combined_args);
+        let combined_args = kinds_config::strip_kinds_args(combined_args);
 
         // Extract and strip --map-{lang} langmap edits (dynamic flag) before clap.
         let map_edits = lang_map::extract_map_edits(&combined_args);
         let combined_args = lang_map::strip_map_args(combined_args);
 
-        // Scan plugin language names for help augmentation
-        let plugin_langs = plugin_config::plugin_language_names(&combined_args);
-
         // Build command with --kinds-{lang} help entries for all known languages,
         // plus the display-only --map-<LANG> help entry.
-        let cmd = plugin_config::command_with_all_lang_kinds(&plugin_langs);
+        let cmd = kinds_config::command_with_all_lang_kinds();
         let cmd = lang_map::inject_help(cmd);
 
         // Parse with combined arguments
@@ -436,12 +354,7 @@ impl Config {
             });
         config.user_grammars = language_config.user_grammars;
         config.wasm_grammar_languages = language_config.wasm_grammars.languages;
-        config.plugins_dir = config
-            .plugins_dir_arg
-            .clone()
-            .unwrap_or_else(paths::get_default_plugins_dir);
         config.kinds_map = kinds_map;
-        config.plugin_langs = plugin_langs;
 
         // Bulk `--langmap` edits apply first, then fine-grained `--map-<LANG>`.
         let mut edits = lang_map::parse_langmap_values(&config.langmap);
@@ -453,10 +366,10 @@ impl Config {
 
     /// Builds a `Config` with default values for unit tests.
     ///
-    /// Unlike [`Config::new`], this does not read `std::env::args()`, scan
-    /// plugin directories, or load user-grammar config files. Plugin and
-    /// user-grammar sources are forced empty so that language resolution is
-    /// deterministic and independent of the host environment.
+    /// Unlike [`Config::new`], this does not read `std::env::args()` or load
+    /// user-grammar config files. User-grammar sources are forced empty so that
+    /// language resolution is deterministic and independent of the host
+    /// environment.
     #[cfg(test)]
     pub(crate) fn for_test() -> Self {
         let mut config = Self::try_parse_from(["treetags"]).expect("default args parse");
@@ -466,8 +379,6 @@ impl Config {
         config.extras_config = ExtrasConfig::from_string(&config.extras);
         config.fields_config = FieldsConfig::from_string(&config.fields);
         config.user_grammars = Vec::new();
-        config.plugin_dirs = Vec::new();
-        config.plugins_dir = std::path::PathBuf::new();
         config
     }
 
@@ -595,14 +506,13 @@ impl Config {
     }
 
     /// Builds the clap Command augmented with all `--kinds-{lang}` args for completion generation.
-    /// Scans plugin manifests (no WASM loaded) using the already-resolved plugin dirs.
     pub fn augmented_command_for_completions(&self) -> clap::Command {
-        let cmd = plugin_config::command_with_all_lang_kinds(&self.plugin_langs);
+        let cmd = kinds_config::command_with_all_lang_kinds();
         let cmd = lang_map::inject_help(cmd);
-        plugin_config::augment_list_kinds_for_completion(cmd, &self.plugin_langs)
+        kinds_config::augment_list_kinds_for_completion(cmd)
     }
 
-    /// Returns the kinds filter string for the given language name (builtin or plugin).
+    /// Returns the kinds filter string for the given language name.
     pub fn get_kinds(&self, lang: &str) -> &str {
         self.kinds_map.get(lang).map(|s| s.as_str()).unwrap_or("")
     }

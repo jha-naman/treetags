@@ -159,7 +159,7 @@ impl TagProcessor {
 
     pub fn process_files(&self, file_names: Vec<String>) -> Vec<Tag> {
         // Build registry once; share Arc across workers.
-        // WASM grammars and plugins compile lazily and share their compiled code.
+        // WASM grammars compile lazily and share their compiled code.
         let lang_registry = Arc::new(LanguageParserRegistry::new(&self.config));
         lang_registry.check_requested_grammars(&self.config);
 
@@ -242,13 +242,7 @@ impl TagProcessor {
             );
         }
 
-        let mut tags = lp.generate_tags(
-            parser,
-            decoded.as_bytes(),
-            &file_path_relative,
-            config,
-            &file_path,
-        );
+        let mut tags = lp.generate_tags(parser, decoded.as_bytes(), &file_path_relative, config);
 
         if config.sort {
             tags.sort_unstable_by(|a, b| a.sort_cmp(b));

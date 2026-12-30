@@ -104,8 +104,7 @@ pub struct Tag {
     ///
     /// Tags produced by the parsers use one of a fixed set of `&'static str`
     /// kind labels, so this is a `Cow` that borrows those without allocating;
-    /// only kinds read back from an existing tags file (or supplied by a plugin)
-    /// are owned.
+    /// only kinds read back from an existing tags file are owned.
     pub kind: Option<Cow<'static, str>>,
     /// The extension fields associated with the tag
     pub extension_fields: Option<ExtensionFields>,

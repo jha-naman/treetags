@@ -56,8 +56,7 @@ def main():
                             shutil.rmtree(cache)
                         env = dict(os.environ, XDG_CONFIG_HOME=str(config), XDG_CACHE_HOME=str(cache))
                         command = ["/usr/bin/time", "-f", "%M", "-o", str(root / "rss"),
-                                   str(binary), "--plugins-dir", str(root / "no-plugins"),
-                                   "--workers", str(workers), "-f", "-"]
+                                   str(binary), "--workers", str(workers), "-f", "-"]
                         start = time.perf_counter()
                         out = subprocess.run(command, cwd=project, env=env, capture_output=True, check=True)
                         elapsed = (time.perf_counter() - start) * 1000

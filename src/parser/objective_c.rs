@@ -1,4 +1,4 @@
-//! Objective-C tag generation, ported from the original Objective-C plugin.
+//! Objective-C tag generation.
 use super::common::{
     cursor::{child_ident, line_of, node_text},
     scope::{ScopeKey, ScopeStack},
