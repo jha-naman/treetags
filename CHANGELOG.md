@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- Remove WASM plugin support
+   - Remove runtime support for plugins
+   - Remove plugin related CLI subcommands and flags (`plugin`, `list-plugins`, `--plugin-dir`, `--plugins-dir`, `--plugin-cache`, `--plugin-index-url`, `--suggest-plugins`)
+   - Remove tooling to build/publish plugins and plugins index
+   - Remove Plugin documentation
+
 ## [0.19.0]
 
 ### Added

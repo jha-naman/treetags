@@ -1,10 +1,9 @@
 //! # Parser Module
 //!
 //! Per-thread execution engine for tag generation. Holds the mutable state
-//! needed by all three language backends:
+//! needed by both language backends:
 //! - `ts_parser` — used by builtin tree-walker parsers
 //! - `tags_context` / `grammar_store` — used by basic tag queries
-//! - `shared_registry` / `local_instances` — used by WASM plugin parsers
 //!
 //! Language routing lives in `LanguageParser` / `LanguageParserRegistry`
 //! (`language_parser.rs`); this module is a pure execution engine.
@@ -12,8 +11,6 @@
 use crate::built_in_grammars::{self, QueryConfig};
 use crate::builtin_langs::{LanguageDescriptor, OFFICIAL_LANGUAGES};
 use crate::config::Config;
-use crate::plugin::instance::WasmInstance;
-use crate::plugin::registry::PluginRegistry;
 use crate::tag;
 use crate::user_grammars;
 use crate::wasm_grammars::{self, WasmGrammars};
@@ -152,8 +149,6 @@ pub struct Parser {
     /// Exposed `pub(crate)` so `OfficialLanguageParser` can pass it to language
     /// free-functions without going through an extra method call.
     pub(crate) ts_parser: TSParser,
-    pub(crate) shared_registry: Option<Arc<PluginRegistry>>,
-    pub(crate) local_instances: HashMap<String, WasmInstance>,
 }
 
 impl Default for Parser {
@@ -169,24 +164,15 @@ impl Parser {
         registry.create_parser()
     }
 
-    /// Creates a per-thread Parser sharing pre-built grammar and plugin data.
+    /// Creates a per-thread Parser sharing pre-built grammar data.
     /// Called only by `LanguageParserRegistry::create_parser`.
-    pub(crate) fn with_store_and_registry(
-        store: Arc<GrammarStore>,
-        registry: Arc<PluginRegistry>,
-    ) -> Self {
+    pub(crate) fn with_store(store: Arc<GrammarStore>) -> Self {
         Self {
             grammar_store: store,
             tags_context: TagsContext::new(),
             walker_wasm_store: OnceCell::new(),
             query_wasm_store: OnceCell::new(),
             ts_parser: TSParser::new(),
-            shared_registry: if registry.is_empty() {
-                None
-            } else {
-                Some(registry)
-            },
-            local_instances: HashMap::new(),
         }
     }
 
@@ -226,26 +212,6 @@ impl Parser {
             config,
         )
         .unwrap_or_default()
-    }
-
-    /// Attempt to generate tags for `extension` using a WASM plugin.
-    /// Returns `None` if no plugin handles this extension or the plugin errors.
-    pub(crate) fn try_plugin(
-        &mut self,
-        extension: &str,
-        code: &[u8],
-        path: &str,
-        config: &Config,
-        absolute_path: &std::path::Path,
-    ) -> Option<Vec<tag::Tag>> {
-        self.shared_registry.as_ref()?.try_generate(
-            &mut self.local_instances,
-            extension,
-            code,
-            path,
-            absolute_path,
-            config,
-        )
     }
 
     /// Generate tags via tree-sitter tag queries (fallback for non-builtin languages).
@@ -367,7 +333,6 @@ impl Parser {
                     &code,
                     file_path_relative_to_tag_file,
                     config,
-                    std::path::Path::new(file_path),
                 )
             })
             .unwrap_or_default())
@@ -390,13 +355,11 @@ mod wasm_tests {
             .build();
         let mut parser = Parser::new(&config);
         let source = b"pub fn example() {}";
-        let path = std::path::Path::new("source.rs");
         let basic = OfficialLanguageParser::from_desc(&desc, &config).generate_tags(
             &mut parser,
             source,
             "source.rs",
             &config,
-            path,
         );
         assert_eq!(basic.len(), 1);
         assert_eq!(basic[0].name, "example");
@@ -408,7 +371,6 @@ mod wasm_tests {
             source,
             "source.rs",
             &config,
-            path,
         );
         assert!(rich
             .iter()
@@ -424,7 +386,6 @@ mod wasm_tests {
             source,
             "source.rs",
             &config,
-            path,
         );
         assert!(!rich.is_empty());
         assert!(parser.grammar_store.queries["rust"].get().is_none());
@@ -435,7 +396,6 @@ mod wasm_tests {
                 source,
                 "source.rs",
                 &config,
-                path,
             );
             assert!(
                 basic.is_empty(),
@@ -445,7 +405,7 @@ mod wasm_tests {
         assert!(parser.grammar_store.queries["rust"].get().unwrap().is_err());
         config.tag_preferences.default = TagStyle::Extended;
         assert!(!OfficialLanguageParser::from_desc(&broken, &config)
-            .generate_tags(&mut parser, source, "source.rs", &config, path)
+            .generate_tags(&mut parser, source, "source.rs", &config)
             .is_empty());
     }
 
@@ -488,7 +448,6 @@ mod wasm_tests {
             b"fn official() {}",
             "source.rs",
             &config,
-            std::path::Path::new("source.rs"),
         );
         assert!(tags.iter().any(|tag| tag.name == "official"));
     }
@@ -511,7 +470,6 @@ mod wasm_tests {
                 b"pub fn example() void {}",
                 "source.zig",
                 &config,
-                std::path::Path::new("source.zig"),
             );
             assert!(tags.iter().any(|tag| tag.name == "example"));
             assert_eq!(

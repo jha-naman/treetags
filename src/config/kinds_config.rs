@@ -1,31 +1,8 @@
 use clap::CommandFactory;
-use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
-
-/// Extracts `--plugin-dir` and `--plugins-dir` values from raw args without clap.
-/// Falls back to the default plugins dir when `--plugins-dir` is absent.
-pub fn extract_plugin_dirs(args: &[String]) -> (Vec<PathBuf>, PathBuf) {
-    let plugin_dirs = super::extract_flag_values(args, "plugin-dir")
-        .into_iter()
-        .map(PathBuf::from)
-        .collect();
-    let plugins_dir = super::extract_flag_values(args, "plugins-dir")
-        .into_iter()
-        .last()
-        .map(PathBuf::from)
-        .unwrap_or_else(super::paths::get_default_plugins_dir);
-    (plugin_dirs, plugins_dir)
-}
-
-/// Returns the set of plugin language names discovered from plugin manifests.
-/// Used only for help-text injection; kinds routing is handled by `rewrite_all_kinds_args`.
-pub fn plugin_language_names(args: &[String]) -> HashSet<String> {
-    let (plugin_dirs, plugins_dir) = extract_plugin_dirs(args);
-    crate::plugin::registry::scan_language_names(&plugin_dirs, Some(&plugins_dir))
-}
+use std::collections::HashMap;
 
 /// Rewrites ALL `--kinds-{lang}` / `--kinds-{lang}=VALUE` args to `--_kinds lang=VALUE`
-/// for any language (builtin or plugin). Also handles the deprecated `--{lang}-kinds` flags
+/// for any language. Also handles the deprecated `--{lang}-kinds` flags
 fn rewrite_all_kinds_args(args: Vec<String>) -> Vec<String> {
     let mut out = Vec::with_capacity(args.len());
     let mut i = 0;
@@ -114,11 +91,11 @@ pub fn strip_kinds_args(args: Vec<String>) -> Vec<String> {
     out
 }
 
-/// Builds the clap `Command` augmented with a `--kinds-{lang}` arg for every known language
-/// (both builtin and plugin-only), so they appear correctly in `--help` output.
+/// Builds the clap `Command` augmented with a `--kinds-{lang}` arg for every known language,
+/// so they appear correctly in `--help` output.
 /// These args are stripped before clap sees real user input, so the injected entries are
 /// display-only.
-pub fn command_with_all_lang_kinds(plugin_langs: &HashSet<String>) -> clap::Command {
+pub fn command_with_all_lang_kinds() -> clap::Command {
     let mut cmd = super::Config::command();
 
     // Inject help entries for builtin languages
@@ -137,45 +114,18 @@ pub fn command_with_all_lang_kinds(plugin_langs: &HashSet<String>) -> clap::Comm
         );
     }
 
-    // Inject help entries for plugin-only languages
-    let mut sorted_langs: Vec<&String> = plugin_langs.iter().collect();
-    sorted_langs.sort();
-    for lang in sorted_langs {
-        if crate::builtin_langs::OFFICIAL_LANGUAGES
-            .iter()
-            .any(|desc| desc.lang == lang && desc.generate_fn.is_some())
-        {
-            continue;
-        }
-        let name = format!("kinds-{lang}");
-        let help = format!("{lang} plugin: kinds to generate tags for");
-        cmd = cmd.arg(
-            clap::Arg::new(name.clone())
-                .long(name)
-                .value_name("KINDS")
-                .default_value("")
-                .help(help),
-        );
-    }
-
     cmd
 }
 
 /// Augments the completion command with possible-values for `--list-kinds`.
 /// Called only for the completion path — not for actual argument parsing —
 /// so it does not restrict what values are accepted at runtime.
-pub fn augment_list_kinds_for_completion(
-    mut cmd: clap::Command,
-    plugin_langs: &std::collections::HashSet<String>,
-) -> clap::Command {
+pub fn augment_list_kinds_for_completion(mut cmd: clap::Command) -> clap::Command {
     let mut lang_names: Vec<String> = crate::builtin_langs::OFFICIAL_LANGUAGES
         .iter()
         .filter(|desc| desc.generate_fn.is_some())
         .map(|desc| desc.lang.to_string())
         .collect();
-    for lang in plugin_langs {
-        lang_names.push(lang.clone());
-    }
     lang_names.sort();
     lang_names.dedup();
     cmd = cmd.mut_arg("list_kinds", |a| {

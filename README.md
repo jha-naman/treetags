@@ -14,7 +14,6 @@ ctags see [here](#what-does-treetags-do).
 - [Supported languages and tag styles](#supported-languages-and-tag-styles)
 - [Choosing a tag style](#choosing-a-tag-style)
 - [Languages with external WASM grammars](#external-wasm-grammars)
-- [Languages supported by WASM plugins](#wasm-plugins)
 - [Recommended usage](#recommended-usage)
 
 ## Supported languages and tag styles
@@ -75,9 +74,8 @@ treetags --tag-style=extended \
 The default preference is `extended`; the other value is `basic`.
 Language lists override that global preference. Names and aliases are
 case-insensitive, and duplicates are ignored. A language cannot appear in both
-effective lists. These settings apply to official languages; installed tag
-plugins retain their precedence and user-provided grammars keep their existing
-behavior.
+effective lists. These settings apply to official languages; user-provided
+grammars keep their existing behavior.
 
 Command-line settings override `--options` file settings, which override TOML.
 Each supplied list replaces its inherited list; an empty value such as
@@ -156,42 +154,6 @@ treetags grammar install --configured --force  # Reinstall every configured pin
 The existing `--user-languages-config PATH` option selects an alternative config
 file when placed before `grammar`. Names are case-insensitive and duplicates are
 ignored.
-## WASM plugins
-
-Treetags functionality can be extended via WASM plugins. WASM plugins are
-functionally equivalent to native tag generators, except they are not installed
-by default and they can be updated independently of treetags releases.
-
-Treetags has a user installable WASM plugin for Terraform.
-
-### Full support with extension fields
-- [x] Terraform
-
-
-### Plugin Management
-
-Use `--suggest-plugins` CLI arg to find plugin that may be of interest to you
-
-```sh
-treetags --suggest-plugins
-Plugins available for file types in your tree:
-
-No plugins available for unsupported file types in this tree.
-```
-
-List of all plugin management commands
-
-```sh
-treetags plugin available # List all known compatible plugins
-treetags plugin installed # List all installed plugins
-treetags plugin install <NAME> # Fetch and install <NAME> plugin
-treetags plugin uninstall <NAME> # Un-install <NAME> plugin
-treetags plugin update # Update all installed plugins
-treetags plugin help # Print `treetags plugin` usage help
-```
-
-See [here](WASM_PLUGINS.md) for more information on plugin implementation
-details.
 
 ## Extending treetags language support via tree-sitter tag queries and grammars
 
@@ -225,25 +187,9 @@ languages  to use the tags queries provided with treetags.
  - [x] Gleam
 
 ## Installation
-There are three prerequisites to build `treetags`
 
-1. Install Rust and C developmet toolchains on your system
-
-2. Add wasm32-wasip2 target for rustc
-
-```
-rustup target add wasm32-wasip2
-```
-
-3. Make sure that rustc uses the clang shipped with [wasi-sdk](https://github.com/WebAssembly/wasi-sdk/releases)
-by setting the `binCC` environment varaible.
-
-```
-export WASI_SDK_PATH=/home/username/play/wasi-sdk-30.0-arm64-linux
-export binCC="${WASI_SDK_PATH}/bin/clang --sysroot=${WASI_SDK_PATH}/share/wasi-sysroot"
-```
-
-Building treetags once development setup is complete:
+To build `treetags`, install Rust and a C development toolchain on your system,
+then run:
 
 ```
 cargo build --release

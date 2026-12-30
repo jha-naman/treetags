@@ -7,7 +7,6 @@ use crate::config::tag_styles::{TagSelection, TagStyle};
 use crate::config::Config;
 use crate::parser::{kinds_from_mappings, KindInfo, TagKindConfig};
 use crate::parser::{GrammarStore, Parser};
-use crate::plugin::registry::{scan_ext_infos, PluginRegistry};
 use crate::tag::Tag;
 
 // ---------------------------------------------------------------------------
@@ -17,7 +16,6 @@ use crate::tag::Tag;
 /// Which tier a language source comes from.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SourceKind {
-    Plugin,
     Native,
     WasmGrammar,
     User,
@@ -27,7 +25,6 @@ impl SourceKind {
     /// Lowercase label used in `--list-languages` tags.
     pub fn label(self) -> &'static str {
         match self {
-            SourceKind::Plugin => "plugin",
             SourceKind::Native => "native",
             SourceKind::WasmGrammar => "wasm grammar",
             SourceKind::User => "user provided grammar",
@@ -39,7 +36,6 @@ impl SourceKind {
 pub struct LangSource {
     pub kind: SourceKind,
     pub name: String,
-    pub extensions: Vec<String>,
     pub won: bool,
 }
 
@@ -54,15 +50,12 @@ pub struct LangSource {
 /// parsing state lives in the per-thread `Parser` passed to `generate_tags`.
 pub trait LanguageParser: Send + Sync {
     /// Generate tags by delegating to the per-thread `Parser` engine.
-    /// `absolute_path` is the source file's absolute path, used by WASM plugins
-    /// for cache file naming; ignored by builtin and query parsers.
     fn generate_tags(
         &self,
         parser: &mut Parser,
         code: &[u8],
         path: &str,
         config: &Config,
-        absolute_path: &Path,
     ) -> Vec<Tag>;
 
     /// Kind metadata for `--list-kinds`. Never requires a `Parser`.
@@ -132,7 +125,6 @@ impl LanguageParser for OfficialLanguageParser {
         code: &[u8],
         path: &str,
         config: &Config,
-        _absolute_path: &Path,
     ) -> Vec<Tag> {
         match self.selection.effective {
             TagStyle::Extended => {
@@ -161,39 +153,6 @@ impl LanguageParser for OfficialLanguageParser {
 
     fn language_name(&self) -> &str {
         self.lang
-    }
-}
-
-// ---------------------------------------------------------------------------
-// WASM plugin parser
-// ---------------------------------------------------------------------------
-
-pub(crate) struct WasmLanguageParser {
-    extension: String,
-    lang: String,
-    kind_infos: Vec<KindInfo>,
-}
-
-impl LanguageParser for WasmLanguageParser {
-    fn generate_tags(
-        &self,
-        parser: &mut Parser,
-        code: &[u8],
-        path: &str,
-        config: &Config,
-        absolute_path: &Path,
-    ) -> Vec<Tag> {
-        parser
-            .try_plugin(&self.extension, code, path, config, absolute_path)
-            .unwrap_or_default()
-    }
-
-    fn kinds(&self) -> Vec<KindInfo> {
-        self.kind_infos.clone()
-    }
-
-    fn language_name(&self) -> &str {
-        &self.lang
     }
 }
 
@@ -230,7 +189,6 @@ impl LanguageParser for UserQueryLanguageParser {
         code: &[u8],
         path: &str,
         _config: &Config,
-        _absolute_path: &Path,
     ) -> Vec<Tag> {
         parser.generate_by_tag_query(code, path, &self.extension)
     }
@@ -294,8 +252,8 @@ pub struct LanguageParserRegistry {
     by_interpreter: HashMap<String, Vec<LangId>>,
     /// Content-disambiguation signals per language. When an extension has
     /// several candidates, `disambiguate` selects the first whose signals appear
-    /// in the file. Populated from plugin `[disambiguation]` maps and the
-    /// `disambiguation` field of builtin descriptors.
+    /// in the file. Populated from the `disambiguation` field of builtin
+    /// descriptors.
     disambig_signals: HashMap<LangId, Vec<String>>,
     /// Language name / alias (lowercased) → language, for `--language-force` and
     /// editor-modeline resolution.
@@ -304,9 +262,6 @@ pub struct LanguageParserRegistry {
     /// language regardless of its name.
     forced: Option<LangId>,
     grammar_store: Arc<GrammarStore>,
-    /// Kept so `create_parser` can hand a shared compiled registry to each
-    /// per-thread `Parser` for WASM execution.
-    plugin_registry: Arc<PluginRegistry>,
 }
 
 /// Records a content-gated extension shared with other languages: `ext` is
@@ -314,8 +269,7 @@ pub struct LanguageParserRegistry {
 /// are attached to `id` and `ext` is noted as a signal-gated candidate. The
 /// extension is deliberately *not* claimed outright, so its base owner (whoever
 /// claims it via plain `extensions`, e.g. C for `.h`) remains the default when
-/// the content is inconclusive. Used for both plugin `[disambiguation]`
-/// maps and builtin descriptor disambiguation.
+/// the content is inconclusive.
 fn register_gated_ext(
     id: LangId,
     ext: &str,
@@ -353,16 +307,11 @@ fn resolve_forced_language(
 }
 
 impl LanguageParserRegistry {
-    /// Build the registry metadata; WASM grammars and plugins compile on first use.
+    /// Build the registry metadata; WASM grammars compile on first use.
     /// Call this once at startup and share the result via `Arc`.
     pub fn new(config: &Config) -> Self {
         // Register compatibility query records without compiling any queries.
         let builtin_grammars = crate::built_in_grammars::load();
-        let plugin_registry = Arc::new(PluginRegistry::scan(
-            &config.plugin_dirs,
-            Some(&config.plugins_dir),
-            &config.plugin_cache,
-        ));
 
         let mut parsers: Vec<Box<dyn LanguageParser>> = Vec::new();
         let mut by_extension: HashMap<String, Vec<LangId>> = HashMap::new();
@@ -382,77 +331,9 @@ impl LanguageParserRegistry {
         let mut disambig_signals: HashMap<LangId, Vec<String>> = HashMap::new();
 
         // Priorities are applied in order; the first tier to claim an extension
-        // owns it (matching the historical `or_insert_with` behaviour). Storing
-        // `Vec<LangId>` leaves room for later phases to register several
-        // candidates per extension and disambiguate by content.
+        // owns it (matching the historical `or_insert_with` behaviour).
 
-        // Priority 1: WASM plugins
-        let plugin_infos = scan_ext_infos(&config.plugin_dirs, Some(&config.plugins_dir));
-        let mut plugin_src_idx: HashMap<String, usize> = HashMap::new();
-        for info in plugin_infos {
-            let lang = info.lang.clone().unwrap_or_else(|| info.ext.clone());
-            let claimed = !by_extension.contains_key(&info.ext);
-            if !info.internal {
-                match plugin_src_idx.get(&lang) {
-                    Some(&si) => {
-                        sources[si].extensions.push(info.ext.clone());
-                        sources[si].won |= claimed;
-                    }
-                    None => {
-                        plugin_src_idx.insert(lang.clone(), sources.len());
-                        sources.push(LangSource {
-                            kind: SourceKind::Plugin,
-                            name: lang.clone(),
-                            extensions: vec![info.ext.clone()],
-                            won: claimed,
-                        });
-                    }
-                }
-            }
-            if !claimed {
-                continue;
-            }
-            let kind_infos: Vec<KindInfo> = info
-                .kinds
-                .into_iter()
-                .map(|mk| KindInfo {
-                    letter: mk.letter,
-                    name: mk.name,
-                    default: mk.default,
-                })
-                .collect();
-            let id = parsers.len();
-            for alias in &info.aliases {
-                alias_specs.push((id, alias.clone()));
-            }
-            for pat in &info.patterns {
-                by_pattern.push((pat.clone(), id));
-            }
-            for interp in &info.interpreters {
-                interp_specs.push((id, interp.clone()));
-            }
-            parsers.push(Box::new(WasmLanguageParser {
-                extension: info.ext.clone(),
-                lang,
-                kind_infos,
-            }));
-            // A shared extension listed under `[disambiguation]` is claimed only
-            // on content match (a signal-gated candidate); every other extension
-            // is claimed outright.
-            if let Some(signals) = info.disambiguation.get(&info.ext) {
-                register_gated_ext(
-                    id,
-                    &info.ext,
-                    signals.iter().cloned(),
-                    &mut disambig_exts,
-                    &mut disambig_signals,
-                );
-            } else {
-                by_extension.insert(info.ext, vec![id]);
-            }
-        }
-
-        // Priority 2: Official languages, with one registration for both tag styles.
+        // Priority 1: Official languages, with one registration for both tag styles.
         // One parser instance per language, shared across all its extensions.
         for desc in OFFICIAL_LANGUAGES {
             let id = parsers.len();
@@ -475,13 +356,12 @@ impl LanguageParserRegistry {
                     SourceKind::Native
                 },
                 name: desc.lang.to_string(),
-                extensions: desc.extensions.iter().map(|e| e.to_string()).collect(),
                 won: claimed,
             });
             // Register the language whenever it claims an extension or carries
             // name / disambiguation metadata, so its patterns/interpreters/
-            // aliases/signals survive even when a higher-priority source (e.g. a
-            // plugin) claims all of its extensions.
+            // aliases/signals survive even when a higher-priority source claims
+            // all of its extensions.
             let has_metadata = !desc.aliases.is_empty()
                 || !desc.patterns.is_empty()
                 || !desc.interpreters.is_empty()
@@ -511,7 +391,7 @@ impl LanguageParserRegistry {
             }
         }
 
-        // Priority 3: User grammars (--user-languages-config).
+        // Priority 2: User grammars (--user-languages-config).
         // Extensions registered for routing; TagsConfiguration and library
         // lifetimes are held by the shared GrammarStore.
         for ug in &config.user_grammars {
@@ -535,7 +415,6 @@ impl LanguageParserRegistry {
             sources.push(LangSource {
                 kind: SourceKind::User,
                 name: ug.language_name.clone(),
-                extensions: ug_exts,
                 won: claimed,
             });
             // Patterns attach to the grammar's representative parser. A grammar
@@ -560,8 +439,8 @@ impl LanguageParserRegistry {
         // Fold content-disambiguated extensions into `by_extension`. Each such
         // extension keeps its base owner (claimed via `extensions`, signal-less)
         // first — that is the inconclusive-content default (`ids[0]`) — followed
-        // by the signal-gated candidates in tier order (plugins before
-        // builtins). `disambiguate` picks a candidate by content per file.
+        // by the signal-gated candidates in registration order. `disambiguate`
+        // picks a candidate by content per file.
         {
             let mut done: std::collections::HashSet<&str> = std::collections::HashSet::new();
             for (ext, _) in &disambig_exts {
@@ -642,7 +521,6 @@ impl LanguageParserRegistry {
             aliases,
             forced,
             grammar_store,
-            plugin_registry,
         }
     }
 
@@ -698,8 +576,7 @@ impl LanguageParserRegistry {
 
     /// Deduplicates candidates by language name (preserving order) and collapses
     /// to `Unique`/`Ambiguous`/`None`. Dedup keeps a single candidate when the
-    /// same language is reached via multiple keys (e.g. a plugin declaring a
-    /// pattern across several of its extensions).
+    /// same language is reached via multiple keys.
     fn finalize_candidates(&self, cands: Vec<LangId>) -> NameResolution {
         let mut seen = std::collections::HashSet::new();
         let mut unique: Vec<LangId> = Vec::new();
@@ -738,10 +615,10 @@ impl LanguageParserRegistry {
 
     /// Picks a single language from an ambiguous candidate set by scanning the
     /// content prefix for each candidate's declared disambiguation signals (from
-    /// plugin `[disambiguation]` maps / builtin descriptors). Candidates are
-    /// tried in order, so the first signal match wins. Returns `None` when no
-    /// candidate's signals appear, leaving the caller to fall back to `cands[0]`
-    /// (the extension's base owner — e.g. C for `.h`).
+    /// builtin descriptors). Candidates are tried in order, so the first signal
+    /// match wins. Returns `None` when no candidate's signals appear, leaving the
+    /// caller to fall back to `cands[0]` (the extension's base owner — e.g. C for
+    /// `.h`).
     ///
     /// `prefix` is a bounded head of the file's content.
     pub fn disambiguate(&self, cands: &[LangId], prefix: &[u8]) -> Option<LangId> {
@@ -846,12 +723,9 @@ impl LanguageParserRegistry {
             .check_requested(&config.wasm_grammar_languages);
     }
 
-    /// Creates a per-thread `Parser` sharing immutable grammar and plugin data.
+    /// Creates a per-thread `Parser` sharing immutable grammar data.
     pub fn create_parser(&self) -> Parser {
-        Parser::with_store_and_registry(
-            Arc::clone(&self.grammar_store),
-            Arc::clone(&self.plugin_registry),
-        )
+        Parser::with_store(Arc::clone(&self.grammar_store))
     }
 }
 
@@ -1111,44 +985,6 @@ mod tests {
         };
         let reg = LanguageParserRegistry::new(&cfg);
         assert_eq!(lang_for(&reg, "Rakefile").as_deref(), Some("python"));
-    }
-
-    #[test]
-    fn shadowed_builtin_keeps_patterns_and_interpreters() {
-        // A plugin that claims all of Python's extensions must not erase the
-        // builtin Python language's filename patterns / shebang interpreters.
-        let dir = tempfile::tempdir().unwrap();
-        let pdir = dir.path().join("pyplugin");
-        std::fs::create_dir_all(&pdir).unwrap();
-        std::fs::write(
-            pdir.join("plugin.toml"),
-            format!(
-                "name = \"pyplugin\"\n\
-                 version = \"0.1.0\"\n\
-                 abi_version = {}\n\
-                 wasm_file = \"plugin.wasm\"\n\
-                 language = \"pyplugin\"\n\
-                 extensions = [\"py\", \"pyw\", \"pyi\"]\n",
-                crate::plugin::PLUGIN_ABI_VERSION
-            ),
-        )
-        .unwrap();
-        std::fs::write(pdir.join("plugin.wasm"), b"").unwrap();
-
-        let mut cfg = Config::for_test();
-        cfg.plugin_dirs = vec![dir.path().to_path_buf()];
-        let reg = LanguageParserRegistry::new(&cfg);
-
-        // The plugin owns the Python extensions ...
-        assert_eq!(lang_for(&reg, "app.py").as_deref(), Some("pyplugin"));
-        // ... but the builtin Python language's name metadata survives.
-        assert_eq!(lang_for(&reg, "SConstruct").as_deref(), Some("python"));
-        assert_eq!(
-            reg.resolve_by_shebang(b"#!/usr/bin/env python3\n")
-                .map(|id| reg.parser(id).language_name().to_string())
-                .as_deref(),
-            Some("python")
-        );
     }
 
     #[test]

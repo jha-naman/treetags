@@ -1,4 +1,4 @@
-//! Official tag-style capabilities; this path never loads a grammar or plugin.
+//! Official tag-style capabilities; this path never loads a grammar.
 
 use std::fmt::Write;
 
@@ -10,7 +10,7 @@ fn render_table(descriptors: &[&LanguageDescriptor], preferences: &TagPreference
     descriptors.sort_by_key(|desc| desc.lang);
 
     let mut table = String::new();
-    table.push_str("# Official tag styles; installed tag plugins retain precedence.\n");
+    table.push_str("# Official tag styles.\n");
     table.push_str("LANGUAGE\tGRAMMAR\tAVAILABLE\tPREFERRED\tEFFECTIVE\tREASON\n");
 
     for desc in descriptors {

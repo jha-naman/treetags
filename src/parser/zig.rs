@@ -1,4 +1,4 @@
-//! Zig tag generation, ported from the original Zig plugin.
+//! Zig tag generation.
 use super::common::{
     cursor::{child_ident, line_of, node_text},
     scope::{ScopeKey, ScopeStack},

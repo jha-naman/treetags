@@ -25,7 +25,6 @@ impl Project {
             .current_dir(self.0.path())
             .env("XDG_CONFIG_HOME", self.0.path().join("config"))
             .env("XDG_CACHE_HOME", self.0.path().join("cache"))
-            .args(["--plugins-dir", "empty-plugins"])
             .args(args)
             .output()
             .unwrap()

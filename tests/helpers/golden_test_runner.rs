@@ -101,17 +101,10 @@ grammar_lib_path = "{}"
 }
 
 /// Execute the treetags command with given arguments.
-/// Prepends `--plugins-dir <empty>` when the test args don't already specify
-/// `--plugins-dir`, so that the user's global ~/.config/treetags/plugins
-/// directory is never consulted during tests.
-/// Tests that need specific plugins use `--plugin-dir` (explicit), which is
-/// additive and unaffected by `--plugins-dir`.
-/// Similarly, prepends `--user-languages-config <empty>` when the test args
-/// don't already specify it, so the user's ~/.config/treetags/config.toml is
-/// never consulted during tests.
+/// Prepends `--user-languages-config <empty>` when the test args don't already
+/// specify it, so the user's ~/.config/treetags/config.toml is never consulted
+/// during tests.
 fn execute_command(working_dir: &Path, args: &[String]) -> Result<std::process::Output, String> {
-    let has_plugins_dir = args.iter().any(|a| a == "--plugins-dir")
-        || args.iter().any(|a| a.starts_with("--plugins-dir="));
     let has_user_config = args.iter().any(|a| a == "--user-languages-config")
         || args
             .iter()
@@ -165,9 +158,6 @@ fn execute_command(working_dir: &Path, args: &[String]) -> Result<std::process::
         }
     }
     cmd.current_dir(working_dir);
-    if !has_plugins_dir {
-        cmd.args(["--plugins-dir", env!("TREETAGS_TEST_EMPTY_PLUGINS_DIR")]);
-    }
     if !has_user_config {
         cmd.args([
             "--user-languages-config",

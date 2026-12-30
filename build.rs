@@ -17,15 +17,6 @@ fn main() {
 
     compile_test_grammars(Path::new(&out_dir));
 
-    // Empty plugins dir for tests to use to isolate themselves from the host
-    // system default plugins dir
-    let empty_plugins_dir = Path::new(&out_dir).join("empty-plugins-dir");
-    fs::create_dir_all(&empty_plugins_dir).unwrap();
-    println!(
-        "cargo:rustc-env=TREETAGS_TEST_EMPTY_PLUGINS_DIR={}",
-        empty_plugins_dir.display()
-    );
-
     // Empty user-languages config for tests to use to isolate themselves from
     // the host system's ~/.config/treetags/config.toml
     let empty_user_config = Path::new(&out_dir).join("empty-user-config.toml");

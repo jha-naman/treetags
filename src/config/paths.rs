@@ -17,10 +17,6 @@ pub fn get_config_path() -> PathBuf {
     get_treetags_dir().join("config.toml")
 }
 
-pub fn get_default_plugins_dir() -> PathBuf {
-    get_treetags_dir().join("plugins")
-}
-
 pub fn get_cache_dir() -> PathBuf {
     match xdg::BaseDirectories::with_prefix("treetags") {
         Ok(xdg_dirs) => xdg_dirs.get_cache_home(),
