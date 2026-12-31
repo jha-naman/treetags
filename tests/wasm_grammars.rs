@@ -27,7 +27,7 @@ impl Project {
         fs::write(self.dir.path().join(name), source).unwrap();
     }
     fn install(&self, lang: &str) {
-        let abi = if matches!(lang, "swift" | "dart") {
+        let abi = if matches!(lang, "swift" | "dart" | "terraform" | "haskell" | "gleam") {
             15
         } else {
             14
@@ -69,6 +69,7 @@ fn grammar_commands_list_install_and_uninstall_offline() {
     assert!(stdout(&available).contains("3.0.2"));
     assert!(stdout(&available).contains("0.7.3"));
     assert!(stdout(&available).contains("0.24.0"));
+    assert!(stdout(&available).contains("1.1.0"));
     assert!(!stdout(&p.run(&["grammar", "installed"])).contains("zig"));
     p.install("zig");
     p.install("ocaml");

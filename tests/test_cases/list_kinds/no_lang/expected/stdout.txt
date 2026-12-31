@@ -82,6 +82,15 @@ elixir
     r  record
     t  test
     y  type
+gleam
+    C  constant
+    F  field
+    T  typealias
+    c  constructor
+    f  function
+    t  type
+    l  local [off]
+    z  parameter [off]
 go
     p  package
     f  function

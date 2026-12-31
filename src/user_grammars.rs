@@ -1,5 +1,4 @@
 use crate::config::Config;
-use crate::queries;
 use crate::tags_config::get_tags_config;
 use libloading::{Library, Symbol};
 use std::fs;
@@ -12,32 +11,6 @@ pub struct UserGrammars {
         Result<TagsConfiguration, tree_sitter_tags::Error>,
     )>,
     pub _grammars: Vec<Library>,
-}
-
-struct LanguageDefaults {
-    query: &'static str,
-    extensions: &'static [&'static str],
-}
-
-fn get_language_defaults(lang_name: &str) -> Option<LanguageDefaults> {
-    match lang_name {
-        "gleam" => Some(LanguageDefaults {
-            query: queries::GLEAM_TAGS_QUERY,
-            extensions: &["gleam"],
-        }),
-        _ => None,
-    }
-}
-
-/// Returns the file extensions for a user grammar, using explicit config first
-/// then falling back to built-in defaults for the language name.
-pub fn resolve_extensions(lang_name: &str, explicit: Option<&Vec<String>>) -> Vec<String> {
-    if let Some(exts) = explicit {
-        return exts.clone();
-    }
-    get_language_defaults(lang_name)
-        .map(|d| d.extensions.iter().map(|s| s.to_string()).collect())
-        .unwrap_or_default()
 }
 
 pub fn load(config: &Config) -> UserGrammars {
@@ -90,42 +63,20 @@ pub fn load(config: &Config) -> UserGrammars {
                 }
             };
 
-            let user_query = if let Some(query_path) = &user_grammar.query_file_path {
-                match fs::read_to_string(query_path) {
-                    Ok(query) => Some(query),
-                    Err(e) => {
-                        eprintln!(
-                            "Warning: Failed to read query file {}: {}",
-                            query_path.display(),
-                            e
-                        );
-                        None
-                    }
+            let tags_query = match fs::read_to_string(&user_grammar.query_file_path) {
+                Ok(query) => query,
+                Err(e) => {
+                    eprintln!(
+                        "Warning: Failed to read query file {}: {}",
+                        user_grammar.query_file_path.display(),
+                        e
+                    );
+                    continue;
                 }
-            } else {
-                None
-            };
-
-            let defaults = get_language_defaults(&user_grammar.language_name);
-
-            let tags_query = if let Some(query) = user_query {
-                query
-            } else if let Some(defaults) = &defaults {
-                defaults.query.to_string()
-            } else {
-                "".to_string()
-            };
-
-            let extensions = if let Some(exts) = &user_grammar.extensions {
-                exts.clone()
-            } else if let Some(defaults) = &defaults {
-                defaults.extensions.iter().map(|s| s.to_string()).collect()
-            } else {
-                vec![]
             };
 
             let tags_config = get_tags_config(language, &tags_query, &user_grammar.language_name);
-            tag_configurations.push((extensions, tags_config));
+            tag_configurations.push((user_grammar.extensions.clone(), tags_config));
             grammars.push(lib);
         }
     }

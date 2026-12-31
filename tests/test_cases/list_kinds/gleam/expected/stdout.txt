@@ -1,0 +1,9 @@
+#LETTER  NAME                     ENABLED
+C        constant                 yes
+F        field                    yes
+T        typealias                yes
+c        constructor              yes
+f        function                 yes
+t        type                     yes
+l        local                    no
+z        parameter                no

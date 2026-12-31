@@ -1,0 +1,29 @@
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted/
+Empty	source.gleam	/^  Empty$/;"	kind:c	line:16	end:16	language:Gleam	roles:def	type:Shape
+InternalMap	source.gleam	/^type InternalMap = List(#(String, Int))$/;"	kind:T	line:7	end:7	access:private	language:Gleam	roles:def	typeref:typename:List(#(String, Int))
+Point	source.gleam	/^  Point(Float, Float)$/;"	kind:c	line:17	end:17	language:Gleam	roles:def	signature:(Float, Float)	type:Shape
+Rectangle	source.gleam	/^  Rectangle(width: Float, height: Float)$/;"	kind:c	line:18	end:18	language:Gleam	roles:def	signature:(width: Float, height: Float)	type:Shape
+Secret	source.gleam	/^  Secret(value: String)$/;"	kind:c	line:12	end:12	language:Gleam	roles:def	signature:(value: String)	type:Secret
+Secret	source.gleam	/^pub opaque type Secret {$/;"	kind:t	line:11	end:13	access:public	language:Gleam	roles:def
+Shape	source.gleam	/^pub type Shape {$/;"	kind:t	line:15	end:19	access:public	language:Gleam	roles:def
+Timestamp	source.gleam	/^pub type Timestamp$/;"	kind:t	line:9	end:9	access:public	language:Gleam	roles:def
+UserId	source.gleam	/^pub type UserId = Int$/;"	kind:T	line:6	end:6	access:public	language:Gleam	roles:def	typeref:typename:Int
+a	source.gleam	/^  let #(a, _) = #(factor, bonus)$/;"	kind:l	line:32	function:compute	language:Gleam	roles:def
+bonus	source.gleam	/^  let assert Ok(bonus) = Ok(1.0)$/;"	kind:l	line:31	function:compute	language:Gleam	roles:def
+compute	source.gleam	/^pub fn compute($/;"	kind:f	line:26	end:36	access:public	language:Gleam	roles:def	signature:(shape s: Shape, _ignored: Int)	typeref:typename:Float
+default_prefix	source.gleam	/^const default_prefix = "ok"$/;"	kind:C	line:4	end:4	access:private	language:Gleam	roles:def
+doubled	source.gleam	/^  let doubled = x * 2$/;"	kind:l	line:39	function:helper	language:Gleam	roles:def
+extra	source.gleam	/^  use extra <- result.try(Ok(a))$/;"	kind:l	line:34	function:compute	language:Gleam	roles:def
+factor	source.gleam	/^  let factor: Float = 2.0$/;"	kind:l	line:30	function:compute	language:Gleam	roles:def	typeref:typename:Float
+h	source.gleam	/^  let Rectangle(width:, height: h) = s$/;"	kind:l	line:33	function:compute	language:Gleam	roles:def
+height	source.gleam	/^  Rectangle(width: Float, height: Float)$/;"	kind:F	line:18	constructor:Shape.Rectangle	language:Gleam	roles:def	typeref:typename:Float
+helper	source.gleam	/^fn helper(x: Int) -> Int {$/;"	kind:f	line:38	end:41	access:private	language:Gleam	roles:def	signature:(x: Int)	typeref:typename:Int
+input	source.gleam	/^pub external fn legacy_ext(input: String) -> Int = "mod" "fun"$/;"	kind:z	line:24	function:legacy_ext	language:Gleam	roles:def	typeref:typename:String
+legacy_ext	source.gleam	/^pub external fn legacy_ext(input: String) -> Int = "mod" "fun"$/;"	kind:f	line:24	end:24	access:public	language:Gleam	roles:def	signature:(input: String)	typeref:typename:Int
+max_retries	source.gleam	/^pub const max_retries: Int = 3$/;"	kind:C	line:3	end:3	access:public	language:Gleam	roles:def	typeref:typename:Int
+now	source.gleam	/^pub fn now() -> Timestamp$/;"	kind:f	line:22	end:22	access:public	language:Gleam	roles:def	signature:()	typeref:typename:Timestamp
+s	source.gleam	/^  shape s: Shape,$/;"	kind:z	line:27	function:compute	language:Gleam	roles:def	typeref:typename:Shape
+value	source.gleam	/^  Secret(value: String)$/;"	kind:F	line:12	constructor:Secret.Secret	language:Gleam	roles:def	typeref:typename:String
+width	source.gleam	/^  Rectangle(width: Float, height: Float)$/;"	kind:F	line:18	constructor:Shape.Rectangle	language:Gleam	roles:def	typeref:typename:Float
+width	source.gleam	/^  let Rectangle(width:, height: h) = s$/;"	kind:l	line:33	function:compute	language:Gleam	roles:def
+x	source.gleam	/^fn helper(x: Int) -> Int {$/;"	kind:z	line:38	function:helper	language:Gleam	roles:def	typeref:typename:Int

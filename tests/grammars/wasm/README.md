@@ -9,7 +9,7 @@ Tests copy these files into temporary `XDG_CONFIG_HOME` directories. No network
 access or grammar build toolchain is needed to run the grammar tests.
 
 OCaml's matching query is vendored in `queries/ocaml.scm`, with its license in
-`queries/LICENSE-ocaml`. Dart, Swift, and Terraform use ABI 15; the other fixtures
-use ABI 14. Terraform uses the upstream HCL export under a Terraform fixture name.
-Updating a fixture requires updating its descriptor, query if applicable,
-checksum, and baseline-output compatibility tests together.
+`queries/LICENSE-ocaml`. Dart, Gleam, Haskell, Swift, and Terraform use ABI 15;
+the other fixtures use ABI 14. Terraform uses the upstream HCL export under a
+Terraform fixture name. Updating a fixture requires updating its descriptor,
+query if applicable, checksum, and baseline-output compatibility tests together.

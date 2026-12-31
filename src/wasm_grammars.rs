@@ -107,6 +107,14 @@ pub(crate) static HASKELL: WasmGrammar = WasmGrammar {
     sha256: "ea89cb1199b1ca2102e273b27239e795baff17248128a9bcd3c3825ac17d8cc0",
     abi: 15,
 };
+pub(crate) static GLEAM: WasmGrammar = WasmGrammar {
+    name: "gleam",
+    export_name: None,
+    version: "1.1.0",
+    url: "https://github.com/jha-naman/tree-sitter-gleam/releases/download/v1.1.0/tree-sitter-gleam.wasm",
+    sha256: "2ae27f33e8160ea9ec5506b2d5aa479f76428399237a67ebdd11af592d77372a",
+    abi: 15,
+};
 pub(crate) const GRAMMARS: &[&WasmGrammar] = &[
     &ZIG,
     &DART,
@@ -116,6 +124,7 @@ pub(crate) const GRAMMARS: &[&WasmGrammar] = &[
     &TERRAFORM,
     &OCAML,
     &HASKELL,
+    &GLEAM,
 ];
 
 impl WasmGrammar {

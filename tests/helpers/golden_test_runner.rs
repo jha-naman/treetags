@@ -15,7 +15,7 @@ use super::{
 #[derive(Deserialize)]
 struct UserGrammarConfig {
     language_name: String,
-    extensions: Option<Vec<String>>,
+    extensions: Vec<String>,
 }
 
 /// Execute the test case and validate results
@@ -52,23 +52,17 @@ pub fn run_test_case(test_case: &TestCase) -> Result<(), String> {
             queries_config = format!("query_file_path = {:?}\n", dest_path);
         }
 
-        let extensions_config = if let Some(exts) = grammar_config.extensions {
-            format!("extensions = {:?}\n", exts)
-        } else {
-            String::new()
-        };
-
         let toml_content_out = format!(
             r#"
 [[user_grammars]]
 language_name = "{}"
 grammar_lib_path = "{}"
-{}
+extensions = {:?}
 {}
 "#,
             grammar_config.language_name,
             lib_path.display(),
-            extensions_config,
+            grammar_config.extensions,
             queries_config
         );
 
@@ -127,6 +121,7 @@ fn execute_command(working_dir: &Path, args: &[String]) -> Result<std::process::
                     | "kotlin"
                     | "terraform"
                     | "haskell"
+                    | "gleam"
             )
         )
     }) {
@@ -139,6 +134,7 @@ fn execute_command(working_dir: &Path, args: &[String]) -> Result<std::process::
             ("kotlin", 14),
             ("terraform", 15),
             ("haskell", 15),
+            ("gleam", 15),
         ] {
             let name = format!("tree-sitter-{lang}.wasm");
             let directory = abi.to_string();

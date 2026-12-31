@@ -1,6 +1,6 @@
 use crate::parser::{
-    c_sharp, cpp, dart, elixir, go, haskell, java, js, julia, kotlin, lua, objective_c, ocaml, php,
-    python, ruby, rust, scala, shell, swift, terraform, typescript, zig, TagKindConfig,
+    c_sharp, cpp, dart, elixir, gleam, go, haskell, java, js, julia, kotlin, lua, objective_c,
+    ocaml, php, python, ruby, rust, scala, shell, swift, terraform, typescript, zig, TagKindConfig,
 };
 use crate::tag::Tag;
 use crate::wasm_grammars::GrammarSource;
@@ -380,6 +380,20 @@ pub(crate) static OFFICIAL_LANGUAGES: &[LanguageDescriptor] = &[
         grammar: GrammarSource::Wasm(&crate::wasm_grammars::HASKELL),
         generate_fn: Some(haskell::generate),
         query: Some(crate::queries::HASKELL_TAGS_QUERY),
+        legacy_query_overrides: false,
+    },
+    LanguageDescriptor {
+        lang: gleam::LANG_NAME,
+        aliases: &[],
+        extensions: gleam::LANG_EXTENSIONS,
+        patterns: &[],
+        interpreters: &[],
+        kind_defaults: gleam::KIND_DEFAULTS,
+        kind_optionals: gleam::KIND_OPTIONALS,
+        disambiguation: &[],
+        grammar: GrammarSource::Wasm(&crate::wasm_grammars::GLEAM),
+        generate_fn: Some(gleam::generate),
+        query: Some(crate::queries::GLEAM_TAGS_QUERY),
         legacy_query_overrides: false,
     },
     LanguageDescriptor {

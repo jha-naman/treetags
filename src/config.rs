@@ -565,7 +565,7 @@ mod tests {
 
     #[test]
     fn test_true_values() {
-        let config = Config::new();
+        let config = Config::for_test();
         assert_eq!(config.try_string_to_bool("yes"), Some(true));
         assert_eq!(config.try_string_to_bool("YES"), Some(true));
         assert_eq!(config.try_string_to_bool("on"), Some(true));
@@ -577,7 +577,7 @@ mod tests {
 
     #[test]
     fn test_false_values() {
-        let config = Config::new();
+        let config = Config::for_test();
         assert_eq!(config.try_string_to_bool("no"), Some(false));
         assert_eq!(config.try_string_to_bool("NO"), Some(false));
         assert_eq!(config.try_string_to_bool("off"), Some(false));
@@ -589,7 +589,7 @@ mod tests {
 
     #[test]
     fn test_invalid_value() {
-        let config = Config::new();
+        let config = Config::for_test();
         assert_eq!(config.try_string_to_bool("invalid"), None);
         assert_eq!(config.try_string_to_bool(""), None);
     }

@@ -27,6 +27,7 @@ pub(crate) mod common;
 pub(crate) mod cpp;
 pub(crate) mod dart;
 pub(crate) mod elixir;
+pub(crate) mod gleam;
 pub(crate) mod go;
 pub(crate) mod haskell;
 mod helper;

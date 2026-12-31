@@ -3,6 +3,7 @@ c#
 c++
 dart              [wasm grammar]
 elixir
+gleam             [wasm grammar]
 go
 haskell           [wasm grammar]
 java

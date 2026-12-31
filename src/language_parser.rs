@@ -397,9 +397,7 @@ impl LanguageParserRegistry {
         for ug in &config.user_grammars {
             let mut rep_id: Option<LangId> = None;
             let mut claimed = false;
-            let ug_exts: Vec<String> =
-                crate::user_grammars::resolve_extensions(&ug.language_name, ug.extensions.as_ref());
-            for ext in &ug_exts {
+            for ext in &ug.extensions {
                 if by_extension.contains_key(ext) {
                     continue;
                 }
