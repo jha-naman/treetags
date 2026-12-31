@@ -84,10 +84,10 @@ elixir
     y  type
 gleam
     C  constant
-    F  field
     T  typealias
     c  constructor
     f  function
+    m  field
     t  type
     l  local [off]
     z  parameter [off]

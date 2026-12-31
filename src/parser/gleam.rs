@@ -15,10 +15,10 @@ pub(crate) const LANG_EXTENSIONS: &[&str] = &["gleam"];
 
 pub(crate) const KIND_DEFAULTS: &[(&[&str], &str)] = &[
     (&["C", "constant"], "C"),
-    (&["F", "field"], "F"),
     (&["T", "typealias"], "T"),
     (&["c", "constructor"], "c"),
     (&["f", "function"], "f"),
+    (&["m", "field"], "m"),
     (&["t", "type"], "t"),
 ];
 
@@ -312,7 +312,7 @@ fn emit_data_constructor_field(cursor: &mut TreeCursor, source: &[u8], w: &mut G
     let line = line_of(label_node);
     let typeref = typeref_of(field_child(cursor, "value"), source);
 
-    emit_tag(w, name, line, "F", |fields| {
+    emit_tag(w, name, line, "m", |fields| {
         add_field(fields, "typeref", typeref);
     });
 }
