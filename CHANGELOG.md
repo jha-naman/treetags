@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Add WASM grammar backed support for Gleam
+
 ### Removed
+- Remove fallback query support for user grammars
+This has the potential for causing `missing field \`extensions\`` errors for
+users upgrading from previous version in case their config.toml is configured
+to use fallback query for any language
 - Remove WASM plugin support
    - Remove runtime support for plugins
    - Remove plugin related CLI subcommands and flags (`plugin`, `list-plugins`, `--plugin-dir`, `--plugins-dir`, `--plugin-cache`, `--plugin-index-url`, `--suggest-plugins`)

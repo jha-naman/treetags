@@ -31,6 +31,7 @@ Current capabilities are listed below.
 | c++ | Bundled |
 | dart | WASM |
 | elixir | Bundled |
+| gleam | WASM |
 | go | Bundled |
 | haskell | WASM |
 | java | Bundled |
@@ -104,9 +105,9 @@ languages with `--basic-tags`.
 ## External WASM grammars
 
 Treetags does not include the tree-sitter grammars for all languages it supports
-due to binary size constraints. **Dart**, **Zig**, **Swift**, **Kotlin**,
-**Terraform**, and **Objective C** use downloaded grammars with extension fields; **OCaml** also
-uses a downloaded grammar.
+due to binary size constraints. **Dart**, **Gleam**, **Haskell**, **Kotlin**,
+**Objective C**, **OCaml**, **Swift**, **Terraform**, and **Zig** use downloaded
+WASM grammars.
 
 Find missing grammars for your project:
 
@@ -176,15 +177,6 @@ grammar_lib_path = "/home/naman/.local/share/nvim/lazy/nvim-treesitter/parser/ko
 query_file_path = "/home/naman/.config/treetags/queries/kotlin.scm"
 extensions = ["kt", "kts"]
  ```
-
-### Languages with preprovided tags query and extensions
-
-Some languages have tags query and extensions built-in into treetags. Users only
-need to provide the tree-sitter grammar in that case for treetags to be able to
-generate tags for that language. Leave the `query_file_path` empty for these
-languages  to use the tags queries provided with treetags.
-
- - [x] Gleam
 
 ## Installation
 

@@ -1,0 +1,3 @@
+!_TAG_FILE_SORTED	1	/0=unsorted, 1=sorted/
+Color	source.gleam	/^pub type Color {$/;"	kind:t	line:5	language:Gleam	roles:def
+describe	source.gleam	/^pub fn describe(c: Color) -> Alias {$/;"	kind:f	line:10	language:Gleam	roles:def	typeref:typename:Alias

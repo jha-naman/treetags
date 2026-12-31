@@ -1,0 +1,2 @@
+--sort yes -f - --tag-style=extended --fields=+k,+n,+e,+a,+S,+l,+r --kinds-gleam=+l,+z
+source.gleam

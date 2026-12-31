@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 pub struct UserGrammar {
     pub language_name: String,
     pub grammar_lib_path: PathBuf,
-    pub extensions: Option<Vec<String>>,
+    pub extensions: Vec<String>,
     /// `fnmatch`-style filename globs (matched against the basename) that select
     /// this grammar, e.g. `Rakefile` or `*.bzl`. Defaults to empty.
     #[serde(default)]
@@ -15,7 +15,7 @@ pub struct UserGrammar {
     /// Interpreter names matched against a `#!` shebang line. Defaults to empty.
     #[serde(default)]
     pub interpreters: Vec<String>,
-    pub query_file_path: Option<PathBuf>,
+    pub query_file_path: PathBuf,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -53,9 +53,7 @@ pub fn load_checked(config_path_override: Option<&PathBuf>) -> anyhow::Result<TO
     if let Some(directory) = config_path.parent() {
         for grammar in &mut config.user_grammars {
             absolutize_path(directory, &mut grammar.grammar_lib_path);
-            if let Some(query) = &mut grammar.query_file_path {
-                absolutize_path(directory, query);
-            }
+            absolutize_path(directory, &mut grammar.query_file_path);
         }
     }
     Ok(config)
@@ -69,4 +67,59 @@ fn absolutize_path(base_dir: &Path, path: &mut PathBuf) {
 
 fn get_config_path() -> PathBuf {
     super::paths::get_config_path()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn user_grammar_requires_extensions_and_query_file_path() {
+        let dir = tempfile::tempdir().unwrap();
+        let config_path = dir.path().join("config.toml");
+
+        for invalid in [
+            r#"
+[[user_grammars]]
+language_name = "gleam"
+grammar_lib_path = "lib.so"
+"#,
+            r#"
+[[user_grammars]]
+language_name = "gleam"
+grammar_lib_path = "lib.so"
+extensions = ["gleam"]
+"#,
+            r#"
+[[user_grammars]]
+language_name = "gleam"
+grammar_lib_path = "lib.so"
+query_file_path = "tags.scm"
+"#,
+        ] {
+            fs::write(&config_path, invalid).unwrap();
+            assert!(load_checked(Some(&config_path)).is_err(), "{invalid}");
+        }
+
+        fs::write(
+            &config_path,
+            r#"
+[[user_grammars]]
+language_name = "custom"
+grammar_lib_path = "libcustom.so"
+extensions = ["cst"]
+query_file_path = "queries/custom.scm"
+"#,
+        )
+        .unwrap();
+        let loaded = load_checked(Some(&config_path)).unwrap();
+        assert_eq!(loaded.user_grammars.len(), 1);
+        let grammar = &loaded.user_grammars[0];
+        assert_eq!(grammar.grammar_lib_path, dir.path().join("libcustom.so"));
+        assert_eq!(
+            grammar.query_file_path,
+            dir.path().join("queries/custom.scm")
+        );
+        assert_eq!(grammar.extensions, vec!["cst"]);
+    }
 }
